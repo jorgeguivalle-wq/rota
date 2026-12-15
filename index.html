@@ -4,340 +4,676 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rota 153 - Espaço Gourmet</title>
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
       --amarelo: #FFC107;
       --amarelo-claro: #FFD54F;
+      --amarelo-escuro: #E0A800;
       --preto: #111111;
+      --preto-suave: #1c1c1c;
       --branco: #FFFFFF;
-      --cinza: #f4f4f4;
+      --cinza: #f5f5f5;
+      --cinza-borda: #e5e5e5;
+      --texto-suave: #6b6b6b;
+      --sombra: 0 8px 24px rgba(0,0,0,0.08);
+      --sombra-forte: 0 12px 32px rgba(0,0,0,0.18);
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
 
-    body {
-      background: var(--branco);
-      color: var(--preto);
-      min-height: 100vh;
-    }
+    body { background: var(--cinza); color: var(--preto); min-height: 100vh; }
 
-    /* ===== LOGIN / SELEÇÃO DE FUNÇÃO ===== */
+    /* ================= LOGIN ================= */
     #login-screen {
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      background: linear-gradient(135deg, var(--amarelo) 0%, var(--amarelo-claro) 100%);
-      padding: 20px;
+      background: radial-gradient(circle at 20% 20%, #FFD54F 0%, #FFC107 45%, #E0A800 100%);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
     }
 
-    /* NOVA LOGO COM UPLOAD logo.png */
+    #login-screen::before,
+    #login-screen::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 40px solid rgba(17,17,17,0.06);
+    }
+    #login-screen::before { width: 500px; height: 500px; top: -180px; left: -180px; }
+    #login-screen::after { width: 600px; height: 600px; bottom: -220px; right: -220px; }
+
+    .login-box {
+      background: var(--branco);
+      border-radius: 28px;
+      padding: 44px 36px;
+      width: 100%;
+      max-width: 920px;
+      box-shadow: var(--sombra-forte);
+      border: 4px solid var(--preto);
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
     .logo-img {
-      width: 180px;
-      height: 180px;
+      width: 130px;
+      height: 130px;
       object-fit: contain;
       border-radius: 50%;
       background: var(--amarelo);
       border: 6px solid var(--preto);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-      margin-bottom: 20px;
       padding: 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      margin-bottom: 16px;
     }
 
-    h1.title {
-      font-size: 1.8rem;
+    .login-header h1 {
+      font-size: 2rem;
       font-weight: 900;
-      margin-bottom: 6px;
-      text-align: center;
+      letter-spacing: 1px;
+      text-transform: uppercase;
     }
-    p.subtitle { margin-bottom: 30px; text-align: center; font-weight: 500; }
+    .login-header h1 span { color: var(--amarelo-escuro); }
+
+    .login-header p {
+      color: var(--texto-suave);
+      margin-top: 6px;
+      font-weight: 500;
+    }
 
     .roles-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 16px;
-      width: 100%;
-      max-width: 900px;
     }
 
     .role-card {
-      background: var(--branco);
+      background: var(--cinza);
       border: 3px solid var(--preto);
-      border-radius: 16px;
-      padding: 24px 16px;
+      border-radius: 18px;
+      padding: 26px 16px;
       text-align: center;
       cursor: pointer;
-      transition: 0.25s;
-      box-shadow: 0 4px 0 var(--preto);
+      transition: all 0.25s ease;
+      box-shadow: 0 5px 0 var(--preto);
     }
 
     .role-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-5px);
       background: var(--preto);
       color: var(--amarelo);
+      box-shadow: 0 10px 0 rgba(0,0,0,0.35);
     }
-
     .role-card:hover i { color: var(--amarelo); }
+    .role-card:hover p { color: #ddd; }
 
     .role-card i {
-      width: 42px;
-      height: 42px;
+      width: 46px;
+      height: 46px;
       color: var(--preto);
       margin-bottom: 10px;
       transition: 0.25s;
     }
-
     .role-card h3 { font-size: 1.1rem; font-weight: 800; }
-    .role-card p { font-size: 0.85rem; margin-top: 4px; opacity: 0.8; }
+    .role-card p { font-size: 0.85rem; margin-top: 4px; color: var(--texto-suave); }
 
-    /* ===== DASHBOARD ===== */
+    /* ================= DASHBOARD ================= */
     #dashboard {
       display: none;
       min-height: 100vh;
-      background: var(--cinza);
+      grid-template-columns: 260px 1fr;
     }
 
-    header {
+    /* SIDEBAR */
+    .sidebar {
       background: var(--preto);
       color: var(--branco);
-      padding: 16px 24px;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .sidebar .brand img {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--amarelo);
+      border: 2px solid var(--amarelo);
+      object-fit: contain;
+    }
+    .sidebar .brand div { line-height: 1.1; }
+    .sidebar .brand strong { font-size: 1.05rem; letter-spacing: 1px; }
+    .sidebar .brand small { color: var(--amarelo); font-size: 0.7rem; letter-spacing: 1.5px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: #cfcfcf;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: 0.2s;
+    }
+    .nav-item i { width: 20px; height: 20px; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: var(--branco); }
+    .nav-item.active { background: var(--amarelo); color: var(--preto); }
+    .nav-item.active i { color: var(--preto); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 16px;
+    }
+
+    .btn-logout {
+      width: 100%;
+      background: transparent;
+      border: 2px solid var(--amarelo);
+      color: var(--amarelo);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .btn-logout:hover { background: var(--amarelo); color: var(--preto); }
+
+    /* MAIN CONTENT */
+    .content {
+      padding: 28px 32px;
+      overflow-y: auto;
+      height: 100vh;
+    }
+
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 16px;
+      margin-bottom: 28px;
     }
-
-    header .brand {
+    .topbar h2 {
+      font-size: 1.6rem;
+      font-weight: 900;
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 900;
-      letter-spacing: 1px;
     }
+    .topbar h2 i { color: var(--amarelo-escuro); }
 
-    /* LOGO MENOR NO CABEÇALHO */
-    header .brand img {
-      width: 40px;
-      height: 40px;
-      object-fit: contain;
-      border-radius: 50%;
-      background: var(--amarelo);
-      border: 2px solid var(--amarelo);
-      padding: 2px;
-    }
-
-    header .user-info {
+    .topbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-weight: 600;
+      gap: 14px;
     }
 
-    .btn-logout {
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--branco);
+      border: 2px solid var(--preto);
+      padding: 6px 14px 6px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .user-badge .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
       background: var(--amarelo);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900;
       color: var(--preto);
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
+    }
+
+    /* BOTÕES */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
       font-weight: 800;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn i { width: 18px; height: 18px; }
+    .btn-primary { background: var(--amarelo); color: var(--preto); box-shadow: 0 4px 0 var(--amarelo-escuro); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--amarelo-escuro); }
+    .btn-dark { background: var(--preto); color: var(--branco); }
+    .btn-dark:hover { background: #2b2b2b; }
+    .btn-outline { background: transparent; border: 2px solid var(--preto); color: var(--preto); }
+    .btn-outline:hover { background: var(--preto); color: var(--branco); }
+
+    /* CARDS DE ESTATÍSTICA */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: var(--branco);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--sombra);
+      border-left: 6px solid var(--amarelo);
+      position: relative;
+      overflow: hidden;
+      transition: 0.25s;
+    }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: var(--sombra-forte); }
+
+    .stat-card .icon-wrap {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: rgba(255,193,7,0.18);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+    }
+    .stat-card .icon-wrap i { color: var(--amarelo-escuro); width: 22px; height: 22px; }
+    .stat-card h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--texto-suave);
+      font-weight: 700;
+    }
+    .stat-card .value { font-size: 1.9rem; font-weight: 900; margin-top: 4px; }
+    .stat-card .trend { font-size: 0.78rem; font-weight: 700; margin-top: 6px; color: #2e7d32; }
+    .stat-card.dark { background: var(--preto); color: var(--branco); border-left-color: var(--amarelo); }
+    .stat-card.dark h4 { color: #aaa; }
+    .stat-card.dark .icon-wrap { background: rgba(255,193,7,0.25); }
+    .stat-card.dark .icon-wrap i { color: var(--amarelo); }
+
+    /* PAINÉIS / LISTAS */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--branco);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--sombra);
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .panel-header h3 { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .panel-header h3 i { color: var(--amarelo-escuro); width: 18px; height: 18px; }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--cinza-borda);
+      font-size: 0.92rem;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-item .left { display: flex; align-items: center; gap: 10px; }
+    .list-item .left i { color: var(--amarelo-escuro); width: 18px; height: 18px; }
+
+    .status {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status.yellow { background: var(--amarelo); color: var(--preto); }
+    .status.green { background: #d7f5d7; color: #1b5e20; }
+    .status.red { background: #ffdada; color: #b71c1c; }
+    .status.gray { background: #eee; color: #555; }
+
+    /* ABAS INTERNAS */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--preto);
+      background: var(--branco);
+      font-weight: 700;
+      font-size: 0.85rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 6px;
       transition: 0.2s;
     }
-    .btn-logout:hover { background: var(--amarelo-claro); }
-
-    main { padding: 24px; max-width: 1200px; margin: 0 auto; }
-
-    .section-title {
-      font-size: 1.5rem;
-      font-weight: 900;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .section-title i { color: var(--amarelo); }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .card {
-      background: var(--branco);
-      border-left: 6px solid var(--amarelo);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-
-    .card h4 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
-    .card .value { font-size: 2rem; font-weight: 900; margin-top: 4px; }
-
-    .list {
-      background: var(--branco);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid #eee;
-    }
-    .list-item:last-child { border-bottom: none; }
-    .list-item .status {
-      background: var(--amarelo);
-      color: var(--preto);
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 20px;
-    }
+    .tab-btn i { width: 16px; height: 16px; }
+    .tab-btn.active { background: var(--preto); color: var(--amarelo); }
+    .tab-btn:hover:not(.active) { background: var(--amarelo); }
 
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <!-- ===== TELA DE LOGIN ===== -->
+  <!-- ================= LOGIN ================= -->
   <div id="login-screen">
-    <!-- LOGO VINDA DO UPLOAD logo.png -->
-    <img src="logo.png" alt="Logo Rota 153 Espaço Gourmet" class="logo-img" />
+    <div class="login-box">
+      <div class="login-header">
+        <img src="logo.png" alt="Logo Rota 153" class="logo-img" />
+        <h1>ROTA <span>153</span></h1>
+        <p>Espaço Gourmet • Sistema de Gestão</p>
+      </div>
 
-    <h1 class="title">Bem-vindo ao Sistema</h1>
-    <p class="subtitle">Selecione sua função para acessar o painel</p>
-
-    <div class="roles-grid">
-      <div class="role-card" onclick="entrar('Atendente')">
-        <i data-lucide="headset"></i>
-        <h3>Atendente</h3>
-        <p>Pedidos e caixa</p>
-      </div>
-      <div class="role-card" onclick="entrar('Garçom')">
-        <i data-lucide="utensils"></i>
-        <h3>Garçom</h3>
-        <p>Mesas e entregas</p>
-      </div>
-      <div class="role-card" onclick="entrar('Cozinheiro')">
-        <i data-lucide="chef-hat"></i>
-        <h3>Cozinheiro</h3>
-        <p>Cozinha e preparo</p>
-      </div>
-      <div class="role-card" onclick="entrar('Gerência')">
-        <i data-lucide="bar-chart-3"></i>
-        <h3>Gerência</h3>
-        <p>Relatórios e gestão</p>
+      <div class="roles-grid">
+        <div class="role-card" onclick="entrar('Atendente')">
+          <i data-lucide="headset"></i>
+          <h3>Atendente</h3>
+          <p>Pedidos e caixa</p>
+        </div>
+        <div class="role-card" onclick="entrar('Garçom')">
+          <i data-lucide="utensils"></i>
+          <h3>Garçom</h3>
+          <p>Mesas e entregas</p>
+        </div>
+        <div class="role-card" onclick="entrar('Cozinheiro')">
+          <i data-lucide="chef-hat"></i>
+          <h3>Cozinheiro</h3>
+          <p>Cozinha e preparo</p>
+        </div>
+        <div class="role-card" onclick="entrar('Gerência')">
+          <i data-lucide="bar-chart-3"></i>
+          <h3>Gerência</h3>
+          <p>Financeiro e gestão</p>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ===== DASHBOARD ===== -->
+  <!-- ================= DASHBOARD ================= -->
   <div id="dashboard">
-    <header>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
       <div class="brand">
-        <!-- LOGO PEQUENA NO CABEÇALHO -->
-        <img src="logo.png" alt="Logo Rota 153" />
-        <span>ROTA 153</span>
+        <img src="logo.png" alt="Logo" />
+        <div>
+          <strong>ROTA 153</strong><br />
+          <small>ESPAÇO GOURMET</small>
+        </div>
       </div>
-      <div class="user-info">
-        <span id="role-label">Função</span>
+
+      <div class="nav-item active"><i data-lucide="layout-dashboard"></i> Visão Geral</div>
+      <div class="nav-item"><i data-lucide="clipboard-list"></i> Pedidos</div>
+      <div class="nav-item"><i data-lucide="utensils-crossed"></i> Mesas</div>
+      <div class="nav-item"><i data-lucide="book-open"></i> Cardápio</div>
+      <div class="nav-item"><i data-lucide="wallet"></i> Financeiro</div>
+      <div class="nav-item"><i data-lucide="users"></i> Equipe</div>
+      <div class="nav-item"><i data-lucide="settings"></i> Configurações</div>
+
+      <div class="sidebar-footer">
         <button class="btn-logout" onclick="sair()">
-          <i data-lucide="log-out"></i> Sair
+          <i data-lucide="log-out"></i> Sair do painel
         </button>
       </div>
-    </header>
+    </aside>
 
-    <main>
-      <h2 class="section-title">
-        <i data-lucide="layout-dashboard"></i>
-        <span id="panel-title">Painel</span>
-      </h2>
-
-      <!-- ATENDENTE -->
-      <div id="panel-Atendente" class="role-panel hidden">
-        <div class="cards-grid">
-          <div class="card"><h4>Pedidos Abertos</h4><div class="value">12</div></div>
-          <div class="card"><h4>Pedidos Hoje</h4><div class="value">47</div></div>
-          <div class="card"><h4>Caixa Atual</h4><div class="value">R$ 1.250</div></div>
-        </div>
-        <div class="list">
-          <h3 style="margin-bottom:10px;">Últimos Pedidos</h3>
-          <div class="list-item"><span>#101 - Mesa 4</span><span class="status">Em preparo</span></div>
-          <div class="list-item"><span>#102 - Delivery</span><span class="status">Pronto</span></div>
-          <div class="list-item"><span>#103 - Mesa 2</span><span class="status">Aguardando</span></div>
+    <!-- CONTEÚDO -->
+    <main class="content">
+      <div class="topbar">
+        <h2><i data-lucide="layout-dashboard"></i> <span id="panel-title">Visão Geral</span></h2>
+        <div class="topbar-right">
+          <button class="btn btn-primary"><i data-lucide="plus"></i> Novo Pedido</button>
+          <div class="user-badge">
+            <div class="avatar">R</div>
+            <span id="role-label">Atendente</span>
+          </div>
         </div>
       </div>
 
-      <!-- GARÇOM -->
+      <!-- ===== PAINEL ATENDENTE ===== -->
+      <div id="panel-Atendente" class="role-panel">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="icon-wrap"><i data-lucide="clipboard-list"></i></div>
+            <h4>Pedidos Abertos</h4>
+            <div class="value">12</div>
+            <div class="trend">+3 desde a última hora</div>
+          </div>
+          <div class="stat-card dark">
+            <div class="icon-wrap"><i data-lucide="check-circle-2"></i></div>
+            <h4>Pedidos Hoje</h4>
+            <div class="value">47</div>
+            <div class="trend" style="color:#9ccc65;">+12% vs ontem</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon-wrap"><i data-lucide="wallet"></i></div>
+            <h4>Caixa Atual</h4>
+            <div class="value">R$ 1.250</div>
+            <div class="trend">Fechamento em 3h</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i data-lucide="receipt"></i> Últimos Pedidos</h3>
+              <button class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;">Ver todos</button>
+            </div>
+            <div class="list-item">
+              <div class="left"><i data-lucide="hash"></i> #101 — Mesa 4</div>
+              <span class="status yellow">Em preparo</span>
+            </div>
+            <div class="list-item">
+              <div class="left"><i data-lucide="hash"></i> #102 — Delivery</div>
+              <span class="status green">Pronto</span>
+            </div>
+            <div class="list-item">
+              <div class="left"><i data-lucide="hash"></i> #103 — Mesa 2</div>
+              <span class="status gray">Aguardando</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i data-lucide="dollar-sign"></i> Resumo do Caixa</h3>
+            </div>
+            <div class="list-item"><span>Dinheiro</span><strong>R$ 480</strong></div>
+            <div class="list-item"><span>Cartão de crédito</span><strong>R$ 620</strong></div>
+            <div class="list-item"><span>Pix</span><strong>R$ 150</strong></div>
+            <div class="list-item"><span>Total</span><strong style="color:#E0A800;">R$ 1.250</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAINEL GARÇOM ===== -->
       <div id="panel-Garçom" class="role-panel hidden">
-        <div class="cards-grid">
-          <div class="card"><h4>Minhas Mesas</h4><div class="value">6</div></div>
-          <div class="card"><h4>Pedidos Prontos</h4><div class="value">3</div></div>
-          <div class="card"><h4>Chamadas</h4><div class="value">2</div></div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="icon-wrap"><i data-lucide="table-2"></i></div>
+            <h4>Minhas Mesas</h4>
+            <div class="value">6</div>
+            <div class="trend">2 aguardando pedido</div>
+          </div>
+          <div class="stat-card dark">
+            <div class="icon-wrap"><i data-lucide="bell-ring"></i></div>
+            <h4>Chamadas</h4>
+            <div class="value">2</div>
+            <div class="trend" style="color:#ff8a80;">Atenção imediata</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon-wrap"><i data-lucide="concierge-bell"></i></div>
+            <h4>Pedidos Prontos</h4>
+            <div class="value">3</div>
+            <div class="trend">Retirar na cozinha</div>
+          </div>
         </div>
-        <div class="list">
-          <h3 style="margin-bottom:10px;">Mesas Ativas</h3>
-          <div class="list-item"><span>Mesa 1 - 2 pessoas</span><span class="status">Ocupada</span></div>
-          <div class="list-item"><span>Mesa 4 - 4 pessoas</span><span class="status">Pedido feito</span></div>
-          <div class="list-item"><span>Mesa 7 - 3 pessoas</span><span class="status">Livre</span></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i data-lucide="utensils-crossed"></i> Mesas Ativas</h3>
+          </div>
+          <div class="list-item">
+            <div class="left"><i data-lucide="users"></i> Mesa 1 — 2 pessoas</div>
+            <span class="status yellow">Ocupada</span>
+          </div>
+          <div class="list-item">
+            <div class="left"><i data-lucide="users"></i> Mesa 4 — 4 pessoas</div>
+            <span class="status green">Pedido feito</span>
+          </div>
+          <div class="list-item">
+            <div class="left"><i data-lucide="users"></i> Mesa 7 — 3 pessoas</div>
+            <span class="status gray">Livre</span>
+          </div>
         </div>
       </div>
 
-      <!-- COZINHEIRO -->
+      <!-- ===== PAINEL COZINHEIRO ===== -->
       <div id="panel-Cozinheiro" class="role-panel hidden">
-        <div class="cards-grid">
-          <div class="card"><h4>Pedidos na Fila</h4><div class="value">8</div></div>
-          <div class="card"><h4>Em Preparo</h4><div class="value">4</div></div>
-          <div class="card"><h4>Prontos</h4><div class="value">5</div></div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="icon-wrap"><i data-lucide="list-ordered"></i></div>
+            <h4>Pedidos na Fila</h4>
+            <div class="value">8</div>
+          </div>
+          <div class="stat-card dark">
+            <div class="icon-wrap"><i data-lucide="flame"></i></div>
+            <h4>Em Preparo</h4>
+            <div class="value">4</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon-wrap"><i data-lucide="check-circle-2"></i></div>
+            <h4>Prontos</h4>
+            <div class="value">5</div>
+          </div>
         </div>
-        <div class="list">
-          <h3 style="margin-bottom:10px;">Fila da Cozinha</h3>
-          <div class="list-item"><span>#101 - Burger Clássico</span><span class="status">Em preparo</span></div>
-          <div class="list-item"><span>#102 - Batata Frita G</span><span class="status">Aguardando</span></div>
-          <div class="list-item"><span>#103 - Combo Rota 153</span><span class="status">Pronto</span></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i data-lucide="chef-hat"></i> Fila da Cozinha</h3>
+          </div>
+          <div class="list-item">
+            <div class="left"><i data-lucide="burger"></i> #101 — Burger Clássico</div>
+            <span class="status yellow">Em preparo</span>
+          </div>
+          <div class="list-item">
+            <div class="left"><i data-lucide="french-fries"></i> #102 — Batata Frita G</div>
+            <span class="status gray">Aguardando</span>
+          </div>
+          <div class="list-item">
+            <div class="left"><i data-lucide="sandwich"></i> #103 — Combo Rota 153</div>
+            <span class="status green">Pronto</span>
+          </div>
         </div>
       </div>
 
-      <!-- GERÊNCIA -->
+      <!-- ===== PAINEL GERÊNCIA ===== -->
       <div id="panel-Gerência" class="role-panel hidden">
-        <div class="cards-grid">
-          <div class="card"><h4>Faturamento Hoje</h4><div class="value">R$ 4.820</div></div>
-          <div class="card"><h4>Pedidos do Dia</h4><div class="value">87</div></div>
-          <div class="card"><h4>Ticket Médio</h4><div class="value">R$ 55</div></div>
+        <div class="stats-grid">
+          <div class="stat-card dark">
+            <div class="icon-wrap"><i data-lucide="trending-up"></i></div>
+            <h4>Faturamento Hoje</h4>
+            <div class="value">R$ 4.820</div>
+            <div class="trend" style="color:#9ccc65;">+8% vs média</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon-wrap"><i data-lucide="shopping-bag"></i></div>
+            <h4>Pedidos do Dia</h4>
+            <div class="value">87</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon-wrap"><i data-lucide="calculator"></i></div>
+            <h4>Ticket Médio</h4>
+            <div class="value">R$ 55</div>
+          </div>
         </div>
-        <div class="list">
-          <h3 style="margin-bottom:10px;">Resumo Operacional</h3>
-          <div class="list-item"><span>Mesas ocupadas</span><span class="status">6/10</span></div>
-          <div class="list-item"><span>Delivery em rota</span><span class="status">4</span></div>
-          <div class="list-item"><span>Estoque baixo</span><span class="status">2 itens</span></div>
+
+        <div class="tabs">
+          <button class="tab-btn active"><i data-lucide="bar-chart-3"></i> Resumo</button>
+          <button class="tab-btn"><i data-lucide="dollar-sign"></i> Financeiro</button>
+          <button class="tab-btn"><i data-lucide="package"></i> Estoque</button>
+          <button class="tab-btn"><i data-lucide="users"></i> Equipe</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i data-lucide="activity"></i> Resumo Operacional</h3>
+            </div>
+            <div class="list-item"><span>Mesas ocupadas</span><span class="status yellow">6/10</span></div>
+            <div class="list-item"><span>Delivery em rota</span><span class="status green">4</span></div>
+            <div class="list-item"><span>Estoque baixo</span><span class="status red">2 itens</span></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i data-lucide="wallet"></i> Ações Financeiras</h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button class="btn btn-primary"><i data-lucide="file-text"></i> Gerar Relatório</button>
+              <button class="btn btn-dark"><i data-lucide="lock"></i> Fechar Caixa</button>
+              <button class="btn btn-outline"><i data-lucide="download"></i> Exportar Dados</button>
+            </div>
+          </div>
         </div>
       </div>
     </main>
   </div>
 
   <script>
-    // Inicializa ícones Lucide
     lucide.createIcons();
 
     function entrar(role) {
       document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('dashboard').style.display = 'grid';
       document.getElementById('role-label').textContent = role;
       document.getElementById('panel-title').textContent = 'Painel ' + role;
 
       document.querySelectorAll('.role-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('panel-' + role).classList.remove('hidden');
+      const panel = document.getElementById('panel-' + role);
+      if (panel) panel.classList.remove('hidden');
 
       lucide.createIcons();
     }
