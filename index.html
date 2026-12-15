@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rota 153 - Espaço Gourmet</title>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --amarelo: #FFC107;
+      --amarelo-claro: #FFD54F;
+      --preto: #111111;
+      --branco: #FFFFFF;
+      --cinza: #f4f4f4;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+    body {
+      background: var(--branco);
+      color: var(--preto);
+      min-height: 100vh;
+    }
+
+    /* ===== LOGIN / SELEÇÃO DE FUNÇÃO ===== */
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--amarelo) 0%, var(--amarelo-claro) 100%);
+      padding: 20px;
+    }
+
+    .logo-circle {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: var(--amarelo);
+      border: 6px solid var(--preto);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+
+    .logo-circle i { width: 48px; height: 48px; color: var(--preto); }
+
+    .logo-title {
+      background: var(--preto);
+      color: var(--branco);
+      padding: 6px 18px;
+      font-weight: 900;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      margin-top: 8px;
+      border-radius: 4px;
+    }
+
+    .logo-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-top: 4px;
+      color: var(--preto);
+    }
+
+    h1.title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    p.subtitle { margin-bottom: 30px; text-align: center; font-weight: 500; }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .role-card {
+      background: var(--branco);
+      border: 3px solid var(--preto);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.25s;
+      box-shadow: 0 4px 0 var(--preto);
+    }
+
+    .role-card:hover {
+      transform: translateY(-4px);
+      background: var(--preto);
+      color: var(--amarelo);
+    }
+
+    .role-card:hover i { color: var(--amarelo); }
+
+    .role-card i {
+      width: 42px;
+      height: 42px;
+      color: var(--preto);
+      margin-bottom: 10px;
+      transition: 0.25s;
+    }
+
+    .role-card h3 { font-size: 1.1rem; font-weight: 800; }
+    .role-card p { font-size: 0.85rem; margin-top: 4px; opacity: 0.8; }
+
+    /* ===== DASHBOARD ===== */
+    #dashboard {
+      display: none;
+      min-height: 100vh;
+      background: var(--cinza);
+    }
+
+    header {
+      background: var(--preto);
+      color: var(--branco);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    header .brand i { color: var(--amarelo); }
+
+    header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+
+    .btn-logout {
+      background: var(--amarelo);
+      color: var(--preto);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-logout:hover { background: var(--amarelo-claro); }
+
+    main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title i { color: var(--amarelo); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--branco);
+      border-left: 6px solid var(--amarelo);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .card h4 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+    .card .value { font-size: 2rem; font-weight: 900; margin-top: 4px; }
+
+    .list {
+      background: var(--branco);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-item .status {
+      background: var(--amarelo);
+      color: var(--preto);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== TELA DE LOGIN ===== -->
+  <div id="login-screen">
+    <div class="logo-circle">
+      <i data-lucide="burger"></i>
+      <div class="logo-title">ROTA 153</div>
+      <div class="logo-sub">ESPAÇO GOURMET</div>
+    </div>
+    <h1 class="title">Bem-vindo ao Sistema</h1>
+    <p class="subtitle">Selecione sua função para acessar o painel</p>
+
+    <div class="roles-grid">
+      <div class="role-card" onclick="entrar('Atendente')">
+        <i data-lucide="headset"></i>
+        <h3>Atendente</h3>
+        <p>Pedidos e caixa</p>
+      </div>
+      <div class="role-card" onclick="entrar('Garçom')">
+        <i data-lucide="utensils"></i>
+        <h3>Garçom</h3>
+        <p>Mesas e entregas</p>
+      </div>
+      <div class="role-card" onclick="entrar('Cozinheiro')">
+        <i data-lucide="chef-hat"></i>
+        <h3>Cozinheiro</h3>
+        <p>Cozinha e preparo</p>
+      </div>
+      <div class="role-card" onclick="entrar('Gerência')">
+        <i data-lucide="bar-chart-3"></i>
+        <h3>Gerência</h3>
+        <p>Relatórios e gestão</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div id="dashboard">
+    <header>
+      <div class="brand">
+        <i data-lucide="burger"></i>
+        <span>ROTA 153</span>
+      </div>
+      <div class="user-info">
+        <span id="role-label">Função</span>
+        <button class="btn-logout" onclick="sair()">
+          <i data-lucide="log-out"></i> Sair
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <h2 class="section-title">
+        <i data-lucide="layout-dashboard"></i>
+        <span id="panel-title">Painel</span>
+      </h2>
+
+      <!-- ATENDENTE -->
+      <div id="panel-Atendente" class="role-panel hidden">
+        <div class="cards-grid">
+          <div class="card"><h4>Pedidos Abertos</h4><div class="value">12</div></div>
+          <div class="card"><h4>Pedidos Hoje</h4><div class="value">47</div></div>
+          <div class="card"><h4>Caixa Atual</h4><div class="value">R$ 1.250</div></div>
+        </div>
+        <div class="list">
+          <h3 style="margin-bottom:10px;">Últimos Pedidos</h3>
+          <div class="list-item"><span>#101 - Mesa 4</span><span class="status">Em preparo</span></div>
+          <div class="list-item"><span>#102 - Delivery</span><span class="status">Pronto</span></div>
+          <div class="list-item"><span>#103 - Mesa 2</span><span class="status">Aguardando</span></div>
+        </div>
+      </div>
+
+      <!-- GARÇOM -->
+      <div id="panel-Garçom" class="role-panel hidden">
+        <div class="cards-grid">
+          <div class="card"><h4>Minhas Mesas</h4><div class="value">6</div></div>
+          <div class="card"><h4>Pedidos Prontos</h4><div class="value">3</div></div>
+          <div class="card"><h4>Chamadas</h4><div class="value">2</div></div>
+        </div>
+        <div class="list">
+          <h3 style="margin-bottom:10px;">Mesas Ativas</h3>
+          <div class="list-item"><span>Mesa 1 - 2 pessoas</span><span class="status">Ocupada</span></div>
+          <div class="list-item"><span>Mesa 4 - 4 pessoas</span><span class="status">Pedido feito</span></div>
+          <div class="list-item"><span>Mesa 7 - 3 pessoas</span><span class="status">Livre</span></div>
+        </div>
+      </div>
+
+      <!-- COZINHEIRO -->
+      <div id="panel-Cozinheiro" class="role-panel hidden">
+        <div class="cards-grid">
+          <div class="card"><h4>Pedidos na Fila</h4><div class="value">8</div></div>
+          <div class="card"><h4>Em Preparo</h4><div class="value">4</div></div>
+          <div class="card"><h4>Prontos</h4><div class="value">5</div></div>
+        </div>
+        <div class="list">
+          <h3 style="margin-bottom:10px;">Fila da Cozinha</h3>
+          <div class="list-item"><span>#101 - Burger Clássico</span><span class="status">Em preparo</span></div>
+          <div class="list-item"><span>#102 - Batata Frita G</span><span class="status">Aguardando</span></div>
+          <div class="list-item"><span>#103 - Combo Rota 153</span><span class="status">Pronto</span></div>
+        </div>
+      </div>
+
+      <!-- GERÊNCIA -->
+      <div id="panel-Gerência" class="role-panel hidden">
+        <div class="cards-grid">
+          <div class="card"><h4>Faturamento Hoje</h4><div class="value">R$ 4.820</div></div>
+          <div class="card"><h4>Pedidos do Dia</h4><div class="value">87</div></div>
+          <div class="card"><h4>Ticket Médio</h4><div class="value">R$ 55</div></div>
+        </div>
+        <div class="list">
+          <h3 style="margin-bottom:10px;">Resumo Operacional</h3>
+          <div class="list-item"><span>Mesas ocupadas</span><span class="status">6/10</span></div>
+          <div class="list-item"><span>Delivery em rota</span><span class="status">4</span></div>
+          <div class="list-item"><span>Estoque baixo</span><span class="status">2 itens</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Inicializa ícones Lucide
+    lucide.createIcons();
+
+    function entrar(role) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('role-label').textContent = role;
+      document.getElementById('panel-title').textContent = 'Painel ' + role;
+
+      // Esconde todos os painéis
+      document.querySelectorAll('.role-panel').forEach(p => p.classList.add('hidden'));
+      // Mostra o painel da função
+      document.getElementById('panel-' + role).classList.remove('hidden');
+
+      // Recria ícones (para elementos novos)
+      lucide.createIcons();
+    }
+
+    function sair() {
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
